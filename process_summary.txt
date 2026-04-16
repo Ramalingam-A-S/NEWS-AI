@@ -1,0 +1,219 @@
+================================================================
+  AI NEWS AUTOMATION PLATFORM — BUILD PROCESS SUMMARY
+  Project Directory : C:\NAI
+  Date              : 2026-03-24
+================================================================
+
+
+OVERVIEW
+--------
+We built a modular, end-to-end B2B AI News Automation MVP in Python.
+The system fetches live Indian news, summarises articles, scores
+credibility, generates a professional poster image, and presents
+everything through a Streamlit web UI.
+
+
+================================================================
+STEP 1 — Full MVP in a single file  (app.py)
+================================================================
+
+What we did:
+  - Created app.py as a complete, all-in-one Streamlit prototype.
+  - Integrated GNews API to fetch top Indian headlines.
+  - Built four core functions inside the same file:
+      fetch_news()        → calls GNews API, returns article list
+      summarize_news()    → extracts headline + 2 bullet points
+      credibility_score() → keyword-matches source name → 0-100 score
+      generate_poster()   → Pillow 1080x1080 PNG poster
+  - Added a full Streamlit UI with:
+      - Fetch News button
+      - Article selection dropdown
+      - Generate Summary button
+      - Generate Poster button
+      - Inline poster display + PNG download
+      - Simulated "Post to Instagram" button
+  - Created requirements.txt with minimal dependencies:
+      streamlit >= 1.32.0
+      requests  >= 2.31.0
+      Pillow    >= 10.0.0
+
+File created : C:\NAI\app.py
+File created : C:\NAI\requirements.txt
+
+
+================================================================
+STEP 2 — Modular news fetcher  (news_fetcher.py)
+================================================================
+
+What we did:
+  - Extracted and improved the news-fetching logic into its own file.
+  - fetch_news() function:
+      Parameters : api_key, max_articles (default 10), country, language
+      Returns    : List of clean dicts, each with:
+                     title, description, source, url, published_at
+      Handles    : HTTP errors and network timeouts gracefully.
+  - Added print_article() helper for readable console output.
+  - Added a built-in _test() runner:
+      - Fetches 5 articles
+      - Asserts required keys exist
+      - Pretty-prints results
+      Run with: python news_fetcher.py
+
+File created : C:\NAI\news_fetcher.py
+
+
+================================================================
+STEP 3 — Article summariser added to news_fetcher.py
+================================================================
+
+What we did:
+  - Added summarize_article() function to news_fetcher.py.
+  - Logic (no external AI required):
+      headline → Title trimmed at word boundary to ≤ 90 chars
+      bullet1  → First complete sentence from the description
+      bullet2  → Second sentence, or "Reported by {source} on {date}"
+                 fallback if description is thin
+  - Returns a dict with four keys:
+      headline, bullet1, bullet2, formatted
+  - formatted key is a ready-to-print string, e.g.:
+      📰 India Unveils Major Economic Reform Package
+        • The government unveiled a comprehensive fiscal plan.
+        • Reported by NDTV on 2026-03-24.
+  - Extended _test() to also run and assert the summariser.
+
+File modified : C:\NAI\news_fetcher.py
+
+
+================================================================
+STEP 4 — Poster generator  (poster_generator.py)
+================================================================
+
+What we did:
+  - Created a standalone poster_generator.py module.
+  - generate_poster() function:
+      Parameters : headline, date, credibility_score, source, output_dir
+      Returns    : Absolute path (str) to the saved PNG file
+  - Poster layout (1080 x 1080 px):
+      ┌─────────────────────────────────────┐  ← sky-blue accent bar
+      │  ★ NewsBot (logo)    Source | Date  │  ← header row
+      │  ─────────────────────────────────  │  ← divider
+      │                                     │
+      │  BOLD HEADLINE TEXT                 │  ← up to 4 lines, wrapped
+      │  (font size 58, white)              │
+      │                                     │
+      │  ── short accent line ──            │
+      │  CREDIBILITY SCORE                  │  ← label
+      │  [████████░░░░░░░] 85/100 — High ✓ │  ← colour-coded bar
+      │                                     │
+      │  Published: 2026-03-24              │  ← bottom date stamp
+      └─────────────────────────────────────┘  ← sky-blue accent bar
+  - Colour coding for credibility bar:
+      Green  (#22c55e) → score ≥ 75  (High)
+      Amber  (#eab308) → score 60-74 (Medium)
+      Red    (#ef4444) → score < 60  (Low)
+  - Font loading tries common system fonts (Arial, DejaVu),
+    falls back to Pillow default — works cross-platform.
+  - Saves files to C:\NAI\posters\ with timestamp in filename.
+  - Built-in _demo() for quick verification.
+      Run with: python poster_generator.py
+
+File created : C:\NAI\poster_generator.py
+
+
+================================================================
+STEP 5 — Streamlit UI  (streamlit_app.py)
+================================================================
+
+What we did:
+  - Created streamlit_app.py as a clean, modular Streamlit app.
+  - Imports from news_fetcher.py and poster_generator.py
+    (no duplicated logic).
+  - 5-step user flow:
+      ① Fetch News   → Button → calls fetch_news()
+      ② Select       → Dropdown → choose from fetched headlines
+      ③ Summarise    → Button → calls summarize_article()
+                               displays headline, 2 bullets,
+                               credibility score with colour label
+      ④ Generate     → Button → calls generate_poster()
+                               displays inline 1080x1080 image
+                               offers PNG download button
+      ⑤ Share        → Button → simulated Instagram post (1.2s delay)
+  - Session state used so UI steps persist across re-runs.
+  - Refined flow: Added category filter (TOPICS) to fetch different news,
+    "Auto Mode" with timing chips, and "Breaking News" instantly processes #1.
+  - Fixed download bug: Poster downloaded to memory (Pillow + io.BytesIO),
+    added PNG/JPG format selector.
+  - Dark purple SaaS theme CSS applied (background #07060f, gradient
+    headings, violet glowing buttons, Inter font).
+
+
+================================================================
+STEP 6 — Media-Grade Poster Generator Upgrade (poster_generator.py)
+================================================================
+
+What we did:
+  - Completely redesigned generator for professional Instagram presence.
+  - Integrated zero-key dynamic background image generation:
+      fetch_background_image() → uses Pollinations.ai, generates dark
+      atmospheric photography perfectly matching the headline.
+  - Upgraded image processing for readability (Pillow):
+      Gaussian blur (radius 14), semi-transparent dark overlay (rgba 0,0,0,170).
+  - Upgraded typography:
+      Serif fonts (Times New Roman / Georgia) specifically for headline.
+      Clean sans-serif fonts for source, date, and brand.
+  - Refined visual hierarchy: perfectly centered wrapped text, removed
+    heavy credibility bar for minimal text ("Credibility: 90% (High)").
+  - Graceful fallback: defaults to solid navy gradient if fetch fails.
+
+File created : C:\NAI\streamlit_app.py
+
+
+================================================================
+FINAL FILE STRUCTURE
+================================================================
+
+C:\NAI\
+ ├── app.py               ← original all-in-one MVP
+ ├── news_fetcher.py      ← fetch_news() + summarize_article()
+ ├── poster_generator.py  ← generate_poster() → returns PNG path
+ ├── streamlit_app.py     ← final Streamlit UI (imports modules)
+ ├── requirements.txt     ← streamlit, requests, Pillow
+ ├── process_summary.txt  ← this file
+ └── posters/             ← auto-created; stores generated PNGs
+
+
+================================================================
+HOW TO RUN
+================================================================
+
+1. Install dependencies:
+       pip install -r requirements.txt
+
+2. Set your GNews API key:
+       Open news_fetcher.py, line 15
+       Replace: GNEWS_API_KEY = "YOUR_GNEWS_API_KEY"
+       Get a free key at: https://gnews.io
+
+3. Run the Streamlit app:
+       streamlit run streamlit_app.py
+       Opens at: http://localhost:8501
+
+4. Test individual modules:
+       python news_fetcher.py      ← tests fetch + summarise
+       python poster_generator.py  ← generates a demo poster
+
+
+================================================================
+DEPENDENCIES
+================================================================
+
+  Package    Version      Purpose
+  ---------  -----------  -----------------------------------
+  streamlit  >= 1.32.0    Web UI framework
+  requests   >= 2.31.0    HTTP calls to GNews API
+  Pillow     >= 10.0.0    Poster image generation
+
+
+================================================================
+END OF SUMMARY
+================================================================
